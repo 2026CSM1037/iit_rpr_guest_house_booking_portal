@@ -1,11 +1,33 @@
+
+import os
 from dotenv import load_dotenv
+
 load_dotenv()
 
 from mailer import send_mail
 
-send_mail(
-    ["2026aim1020@iitrpr.ac.in"],  # change to an inbox you can check
-    "Guest House portal: test mail",
-    "If you can read this, SMTP is working.\n\nThis is an automated message. Please do not reply.",
+# Replace this with an email address you are allowed
+# to receive test emails at through your Resend account.
+recipient = os.getenv("TEST_EMAIL", "").strip()
+
+if not recipient:
+    raise RuntimeError(
+        "Please set TEST_EMAIL in your local Backend/.env file."
+    )
+
+from pathlib import Path
+
+pdf_path = Path("sample_bill.pdf")
+
+success = send_mail(
+    [recipient],
+    "Guest House Portal - PDF Attachment Test",
+    "Please find the sample bill attached.",
+    (
+        "sample_bill.pdf",
+        pdf_path.read_bytes(),
+        "application/pdf",
+    ),
 )
-print("done - check the inbox (and spam)")
+
+print("Email sent:", success)
