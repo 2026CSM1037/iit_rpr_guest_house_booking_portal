@@ -18,6 +18,10 @@
       "destination": "https://guest-house-backend-457e.onrender.com/user/bookings/:path*"
     },
     {
+      "source": "/bookings",
+      "destination": "https://guest-house-backend-457e.onrender.com/bookings"
+    },
+    {
       "source": "/bookings/:path*",
       "destination": "https://guest-house-backend-457e.onrender.com/bookings/:path*"
     },
