@@ -14,10 +14,6 @@
       "destination": "https://guest-house-backend-457e.onrender.com/receptionist/auth/:path*"
     },
     {
-      "source": "/user/bookings/:path*",
-      "destination": "https://guest-house-backend-457e.onrender.com/user/bookings/:path*"
-    },
-    {
       "source": "/bookings",
       "destination": "https://guest-house-backend-457e.onrender.com/bookings"
     },
@@ -26,16 +22,20 @@
       "destination": "https://guest-house-backend-457e.onrender.com/bookings/:path*"
     },
     {
+      "source": "/user/bookings",
+      "destination": "https://guest-house-backend-457e.onrender.com/user/bookings"
+    },
+    {
+      "source": "/user/bookings/:path*",
+      "destination": "https://guest-house-backend-457e.onrender.com/user/bookings/:path*"
+    },
+    {
       "source": "/authority/:path*",
       "destination": "https://guest-house-backend-457e.onrender.com/authority/:path*"
     },
     {
       "source": "/receptionist/:path*",
       "destination": "https://guest-house-backend-457e.onrender.com/receptionist/:path*"
-    },
-    {
-      "source": "/health",
-      "destination": "https://guest-house-backend-457e.onrender.com/health"
     }
   ]
 }
