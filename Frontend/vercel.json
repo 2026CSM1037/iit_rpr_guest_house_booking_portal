@@ -1,0 +1,37 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/user/auth/:path*",
+      "destination": "https://guest-house-backend-457e.onrender.com/user/auth/:path*"
+    },
+    {
+      "source": "/auth/:path*",
+      "destination": "https://guest-house-backend-457e.onrender.com/auth/:path*"
+    },
+    {
+      "source": "/receptionist/auth/:path*",
+      "destination": "https://guest-house-backend-457e.onrender.com/receptionist/auth/:path*"
+    },
+    {
+      "source": "/user/bookings/:path*",
+      "destination": "https://guest-house-backend-457e.onrender.com/user/bookings/:path*"
+    },
+    {
+      "source": "/bookings/:path*",
+      "destination": "https://guest-house-backend-457e.onrender.com/bookings/:path*"
+    },
+    {
+      "source": "/authority/:path*",
+      "destination": "https://guest-house-backend-457e.onrender.com/authority/:path*"
+    },
+    {
+      "source": "/receptionist/:path*",
+      "destination": "https://guest-house-backend-457e.onrender.com/receptionist/:path*"
+    },
+    {
+      "source": "/health",
+      "destination": "https://guest-house-backend-457e.onrender.com/health"
+    }
+  ]
+}
