@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalText } from "../PortalText";
 import { FormEvent, useEffect, useState } from "react";
 import { useRequireUser } from "@/lib/auth/UserAuth";
 import { bookingApi } from "@/lib/api/client";
@@ -47,7 +48,7 @@ export default function StatusPage() {
   return (
     <div className="page-shell status-page">
       <section className="status-search panel">
-        <h1>Check Booking Status</h1>
+        <h1><PortalText id="status.title" /></h1>
         <form onSubmit={checkStatus}>
           <label className="field">
             <span>Booking / Request ID *</span>
@@ -72,7 +73,7 @@ export default function StatusPage() {
 
       <section className="status-result panel">
         <div className="status-title">
-          <h2>Booking Status</h2>
+          <h2><PortalText id="status.resultHeading" /></h2>
           <span className="approved-pill">{booking?.status ?? "—"}</span>
         </div>
 
@@ -87,12 +88,12 @@ export default function StatusPage() {
 
         {booking?.remarks && (
           <>
-            <h3>Remarks</h3>
+            <h3><PortalText id="status.remarksHeading" /></h3>
             <p style={{ whiteSpace: "pre-wrap" }}>{booking.remarks}</p>
           </>
         )}
 
-        <h3>Status Timeline</h3>
+        <h3><PortalText id="status.timelineHeading" /></h3>
         <ol className="timeline">
           {(steps.length ? steps : TIMELINE_PLACEHOLDER).map((s) => (
             <li key={s.label} className={s.done ? "done" : ""}>

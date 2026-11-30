@@ -50,6 +50,10 @@ export const authApi = sessionApi<Authority>("/auth", "authority");
 export const userAuthApi = sessionApi<SessionUser>("/user/auth", "user");
 export const receptionistAuthApi = sessionApi<Receptionist>("/receptionist/auth", "receptionist");
 
+export const portalTextApi = {
+  get: () => http<{ text: Record<string, string> }>("/portal-text", { credentials: "omit" }).then((r) => r.text),
+};
+
 export const bookingApi = {
   create: (data: unknown, primaryId: File, approval?: File | null) => {
     const fd = new FormData();

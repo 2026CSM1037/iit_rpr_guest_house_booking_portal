@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalText } from "../PortalText";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { GoogleLogin } from "@react-oauth/google";
@@ -38,11 +39,11 @@ export default function UserLoginPage() {
   return (
     <div className="page-shell user-login-page">
       <section className="panel user-login-card">
-        <h1>Sign in to Guest House Portal</h1>
-        <p>Use your Google account to continue to the guest booking interface.</p>
+        <h1><PortalText id="login.title" /></h1>
+        <p><PortalText id="login.intro" /></p>
         {error && <p className="user-login-error" role="alert">{error}</p>}
         <div className="user-google-login">
-          {busy || status === "loading" ? <p>Verifying your account…</p> : (
+          {busy || status === "loading" ? <p><PortalText id="login.verifying" /></p> : (
             <GoogleLogin
               onSuccess={(r) => onCredential(r.credential)}
               onError={() => setError(MESSAGES.INVALID_TOKEN)}
@@ -50,7 +51,7 @@ export default function UserLoginPage() {
             />
           )}
         </div>
-        <p className="user-login-hint">Use your official @iitrpr.ac.in account.</p>
+        <p className="user-login-hint"><PortalText id="login.accountHint" /></p>
         <p className="user-login-hint">Your sign-in is verified securely by the portal server.</p>
       </section>
     </div>

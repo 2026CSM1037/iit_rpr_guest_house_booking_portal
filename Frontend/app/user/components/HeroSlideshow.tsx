@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { PortalText } from "../PortalText";
 
 const slides = [
   { image: "https://files.yappe.in/place/full/iit-ropar-guest-house-6381511.webp", alt: "IIT Ropar Guest House campus view" },
@@ -44,11 +45,11 @@ export default function HeroSlideshow() {
           ) : null
         )}
         <div className="hero-overlay" key={active}>
-          <span className="hero-eyebrow">WELCOME TO IIT ROPAR</span>
-          <h1>IIT ROPAR</h1>
-          <h2>GUEST HOUSE PORTAL</h2>
-          <p>Comfortable stay, modern facilities and a home away from home for our guests.</p>
-          <Link href="/user/book" className="primary-button hero-button"><span aria-hidden="true">▣</span> Book Online <span aria-hidden="true">→</span></Link>
+          <span className="hero-eyebrow"><PortalText id="hero.eyebrow" /></span>
+          <h1><PortalText id="hero.title" /></h1>
+          <h2><PortalText id="hero.subtitle" /></h2>
+          <p><PortalText id="hero.description" /></p>
+          <Link href="/user/book" className="primary-button hero-button"><span aria-hidden="true">▣</span> <PortalText id="nav.book" /> <span aria-hidden="true">→</span></Link>
         </div>
         <button type="button" className="hero-arrow hero-prev" onClick={previous} aria-label="Previous photo">‹</button>
         <button type="button" className="hero-arrow hero-next" onClick={next} aria-label="Next photo">›</button>

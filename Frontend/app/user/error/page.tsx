@@ -1,22 +1,23 @@
  "use client";
 
+import { PortalText } from "../PortalText";
 import Link from "next/link";
 
 export default function ErrorPage() {
   return (
     <div className="page-shell centered-page error-page">
       <div className="error-icon">!</div>
-      <h1>Something went wrong!</h1>
-      <p className="center-copy">We were unable to submit your request. Please check the details and try again. If the problem persists, contact the Guest House office.</p>
+      <h1><PortalText id="error.title" /></h1>
+      <p className="center-copy"><PortalText id="error.intro" /></p>
 
       <section className="error-box">
-        <h2>Error Details</h2>
+        <h2><PortalText id="error.detailsHeading" /></h2>
         <p>• Invalid email address or missing mandatory fields.</p>
       </section>
 
       <div className="two-actions">
-        <Link href="/user/book" className="primary-button">Try Again</Link>
-        <Link href="/user" className="secondary-button">Back to Home</Link>
+        <Link href="/user/book" className="primary-button"><PortalText id="error.retry" /></Link>
+        <Link href="/user" className="secondary-button"><PortalText id="nav.backHome" /></Link>
       </div>
     </div>
   );

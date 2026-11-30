@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalText } from "../PortalText";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRequireUser } from "@/lib/auth/UserAuth";
@@ -23,7 +24,7 @@ export default function ConfirmationPage() {
   return (
     <div className="page-shell centered-page">
       <div className="success-icon">✓</div>
-      <h1>Booking Request Submitted Successfully!</h1>
+      <h1><PortalText id="confirmation.title" /></h1>
       <p className="center-copy">
         Your accommodation request has been submitted to the competent authority for approval. You will be notified once there is an update.
       </p>
@@ -31,11 +32,11 @@ export default function ConfirmationPage() {
       <section className="request-id-card">
         <span>Your Booking / Request ID</span>
         <strong>{booking?.bookingId || (failed ? "—" : "Loading…")}</strong>
-        <button type="button" onClick={() => navigator.clipboard?.writeText(booking?.bookingId || "")}>Copy ID</button>
+        <button type="button" onClick={() => navigator.clipboard?.writeText(booking?.bookingId || "")}><PortalText id="confirmation.copyId" /></button>
       </section>
 
       <section className="summary-panel">
-        <h2>Booking Summary</h2>
+        <h2><PortalText id="confirmation.summaryHeading" /></h2>
         <SummaryRow label="Check-in Date" value={formatDate(booking?.arrival)} />
         <SummaryRow label="Check-out Date" value={formatDate(booking?.departure)} />
         <SummaryRow label="Room Category" value={booking?.category || "—"} />
@@ -47,8 +48,8 @@ export default function ConfirmationPage() {
       <div className="info-alert">ⓘ Please save this ID for future reference. You can track your booking status using the Booking Status option.</div>
 
       <div className="two-actions">
-        <Link href="/user/status" className="primary-button">View Booking Status</Link>
-        <Link href="/user" className="secondary-button">Back to Home</Link>
+        <Link href="/user/status" className="primary-button"><PortalText id="confirmation.viewStatus" /></Link>
+        <Link href="/user" className="secondary-button"><PortalText id="nav.backHome" /></Link>
       </div>
     </div>
   );

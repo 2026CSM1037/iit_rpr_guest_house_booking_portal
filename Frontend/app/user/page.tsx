@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PortalText } from "./PortalText";
 import HeroSlideshow from "./components/HeroSlideshow";
 import "./home.css";
 
@@ -103,7 +103,7 @@ export default function HomePage() {
       <section className="info-grid">
         <article className="info-card">
           <div className="card-icon" aria-hidden="true">▣</div>
-          <h3>Room Categories</h3>
+          <h3><PortalText id="home.roomCategories" /></h3>
           <ul>
             {categories.map((item) => <li key={item}>{item}</li>)}
           </ul>
@@ -112,7 +112,7 @@ export default function HomePage() {
 
         <article className="info-card">
           <div className="card-icon" aria-hidden="true">▤</div>
-          <h3>Guidelines</h3>
+          <h3><PortalText id="home.guidelines" /></h3>
           <ul>
             <li>Check-in: 01:00 PM</li>
             <li>Check-out: 11:00 AM</li>
@@ -124,7 +124,7 @@ export default function HomePage() {
 
         <article className="info-card">
           <div className="card-icon" aria-hidden="true">☎</div>
-          <h3>Contact Us</h3>
+          <h3><PortalText id="home.contact" /></h3>
           <ul className="contact-list">
             <li>IIT Ropar Guest House</li>
             <li>Rupnagar, Punjab - 140001</li>
@@ -145,7 +145,7 @@ export default function HomePage() {
       </section>
 
       <section id="tariff" className="simple-section">
-        <h2>Guest House Charges and Categories</h2>
+        <h2><PortalText id="home.tariffTitle" /></h2>
         <p>
           Review the applicable tariff, eligibility criteria, and approving
           authority before submitting your booking request.
@@ -204,7 +204,7 @@ export default function HomePage() {
       </section>
 
       <section id="guidelines" className="simple-section">
-        <h2>Booking Guidelines</h2>
+        <h2><PortalText id="home.guidelinesTitle" /></h2>
         <div className="checkin-note">
           <p><strong>Check-in time:</strong> 01:00 PM</p>
           <p><strong>Check-out time:</strong> 11:00 AM</p>
@@ -218,7 +218,7 @@ export default function HomePage() {
       </section>
 
       <section id="contact" className="simple-section">
-        <h2>Contact Us</h2>
+        <h2><PortalText id="home.contact" /></h2>
         <ul className="contact-details">
           <li><strong>Telephone:</strong> 01881-236951</li>
           <li>

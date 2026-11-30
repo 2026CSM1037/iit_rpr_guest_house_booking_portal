@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalText } from "../PortalText";
 import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useRequireUser } from "@/lib/auth/UserAuth";
@@ -244,8 +245,8 @@ export default function BookingPage() {
     return (
         <div className="page-shell booking-flow-page">
             <div className="content-heading booking-heading">
-                <h1>Book Accommodation</h1>
-                <p>Complete the reservation form in four steps. Calculation details are visible before submission.</p>
+                <h1><PortalText id="book.title" /></h1>
+                <p><PortalText id="book.intro" /></p>
             </div>
 
             <Stepper step={step} />
@@ -320,7 +321,7 @@ function StepOne({ form, updateField }: { form: BookingForm; updateField: (name:
     return (
         <>
             <section className="form-section">
-                <h2>1. Applicant / Proposer Details</h2>
+                <h2><PortalText id="book.applicantHeading" /></h2>
                 <div className="form-grid">
                     <Field label="Name of Applicant / Proposer *" value={form.name} onChange={(value) => updateField("name", value)} placeholder="Enter your name" required />
                     <Field label="Email id *" value={form.email} onChange={(value) => updateField("email", value)} placeholder="yourname@iitrpr.ac.in" type="email" required readOnly hint="Your signed-in @iitrpr.ac.in account" />
@@ -332,7 +333,7 @@ function StepOne({ form, updateField }: { form: BookingForm; updateField: (name:
             </section>
 
             <section className="form-section">
-                <h2>2. Booking Information</h2>
+                <h2><PortalText id="book.informationHeading" /></h2>
                 <div className="form-grid">
                     <SelectField label="Category *" value={form.category} onChange={(value) => updateField("category", value)} options={CATEGORIES.map((item) => item.label)} required />
                     <SelectField label="Payment to be made by *" value={form.payment} onChange={(value) => updateField("payment", value)} options={["Institute Funds", "Project Funds", "Self / Other"]} required />
@@ -372,7 +373,7 @@ function StepTwo({ form, updateGuest, addGuest, removeGuest }: { form: BookingFo
             ))}
 
             <section className="form-section">
-                <h2>2. Stay & Arrival Schedule</h2>
+                <h2><PortalText id="book.stayHeading" /></h2>
                 <div className="form-grid">
                     <DateTimeField label="Check-in Date & Time *" value={form.guests[0].arrival} onChange={(value) => updateGuest(0, "arrival", value)} />
                     <DateTimeField label="Check-out Date & Time *" value={form.guests[0].departure} onChange={(value) => updateGuest(0, "departure", value)} />
@@ -396,7 +397,7 @@ function StepTwo({ form, updateGuest, addGuest, removeGuest }: { form: BookingFo
 function StepThree({ form, handleFile }: { form: BookingForm; handleFile: (event: ChangeEvent<HTMLInputElement>, field: "primaryIdFile" | "approvalFile") => void }) {
     return (
         <section className="form-section documents-section">
-            <h2>3. Upload Supporting Documents</h2>
+            <h2><PortalText id="book.documentsHeading" /></h2>
             <div className="documents-content">
                 <UploadField
                     title="1. Primary Guest Govt Photo ID Proof (Aadhaar / Passport / Voter ID) *"
@@ -425,7 +426,7 @@ function StepFour({ form, selectedCategory, nights, roomCharges, updateField }: 
     return (
         <>
             <section className="review-card">
-                <h2>4. Review & Submit</h2>
+                <h2><PortalText id="book.reviewHeading" /></h2>
                 <div className="review-grid">
                     <ReviewItem label="Applicant / Proposer" value={form.name} />
                     <ReviewItem label="Email" value={form.email} />

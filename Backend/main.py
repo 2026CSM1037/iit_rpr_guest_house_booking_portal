@@ -13,12 +13,15 @@ Google Sheet tab = one row per booking. Files go to Drive, links go in the row.
 """
 import io
 import json
+import logging
 import math
 import os
 import re
 import secrets
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
+from threading import Lock
+from time import monotonic
 from typing import List, Optional
 
 from dotenv import load_dotenv
@@ -29,6 +32,7 @@ from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token
 from google.oauth2.service_account import Credentials
 from googleapiclient.discovery import build
+from googleapiclient.errors import HttpError
 from googleapiclient.http import MediaIoBaseUpload
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 from pydantic import BaseModel
@@ -40,7 +44,7 @@ import authorities  # noqa: E402
 from admins import DEMO_ADMINS, OFFICIAL_ADMINS  # noqa: E402
 from bill import build_bill_pdf  # noqa: E402
 from mailer import send_mail  # noqa: E402
-from tabs import ApiError  # noqa: E402
+from tabs import ApiError, read_tab  # noqa: E402
 
 # ================================================================ config
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
@@ -354,6 +358,75 @@ async def lifespan(_app):
 app = FastAPI(lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=FRONTEND_ORIGINS, allow_credentials=True,
                    allow_methods=["*"], allow_headers=["*"])
+
+PORTAL_TEXT_KEYS = {
+    "nav.home", "nav.book", "nav.status", "hero.eyebrow", "hero.title",
+    "hero.subtitle", "hero.description", "home.roomCategories",
+    "home.guidelines", "home.contact", "home.tariffTitle", "home.guidelinesTitle",
+    "nav.signIn",
+    "nav.signOut",
+    "book.title",
+    "book.intro",
+    "book.applicantHeading",
+    "book.informationHeading",
+    "book.stayHeading",
+    "book.documentsHeading",
+    "book.reviewHeading",
+    "status.title",
+    "status.resultHeading",
+    "status.timelineHeading",
+    "status.remarksHeading",
+    "login.title",
+    "login.intro",
+    "login.accountHint",
+    "login.verifying",
+    "confirmation.title",
+    "confirmation.summaryHeading",
+    "confirmation.copyId",
+    "confirmation.viewStatus",
+    "nav.backHome",
+    "error.title",
+    "error.intro",
+    "error.detailsHeading",
+    "error.retry",
+}
+PORTAL_TEXT_TAB = os.getenv("PORTAL_TEXT_TAB", "").strip()
+_portal_text_lock = Lock()
+_portal_text_overrides: dict[str, str] = {}
+_portal_text_refresh_at = 0.0
+
+
+def read_portal_text_rows():
+    header = ["Key", "Value"]
+    if PORTAL_TEXT_TAB:
+        return read_tab(PORTAL_TEXT_TAB, header)
+    try:
+        return read_tab("Sheet2", header)
+    except HttpError as exc:
+        # Sheets returns 400 for a range referencing a tab that does not exist.
+        if exc.resp.status != 400:
+            raise
+        return read_tab("Sheet 2", header)
+
+
+@app.get("/portal-text")
+def portal_text():
+    global _portal_text_overrides, _portal_text_refresh_at
+    with _portal_text_lock:
+        if monotonic() >= _portal_text_refresh_at:
+            try:
+                rows = read_portal_text_rows()
+                overrides = {}
+                for row in rows:
+                    key = str(row["Key"]).strip()
+                    value = str(row["Value"]).strip()
+                    if key in PORTAL_TEXT_KEYS and value:
+                        overrides[key] = value
+                _portal_text_overrides = overrides
+            except Exception as exc:
+                logging.getLogger(__name__).warning("Could not read portal text from Sheets: %s", type(exc).__name__)
+            _portal_text_refresh_at = monotonic() + 60
+        return {"text": _portal_text_overrides}
 
 
 @app.exception_handler(ApiError)
