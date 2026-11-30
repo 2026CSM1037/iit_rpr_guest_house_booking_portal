@@ -39,6 +39,7 @@ export type Booking = {
   primaryIdLink: string; approvalDocLink: string; // empty for the applicant
   approvedBy?: Stamp;
   checkIn: Stamp; checkOut: Stamp;
+  cancelledAt?: string;
   remarks: string;
   canAct?: boolean;        // authority list only: it is this person's turn
   canAllocate?: boolean;   // first admin, status Approved

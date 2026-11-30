@@ -345,6 +345,8 @@
 .user-portal[data-page="inner"] .timeline li.done .timeline-dot { background: var(--h-copper); border-color: var(--h-copper); }
 .user-portal[data-page="inner"] .timeline time { color: var(--h-copper-dark); font-family: var(--h-serif); font-size: 16px; }
 .user-portal[data-page="inner"] .inline-error { color: #8a1c16; font-size: 13px; }
+.user-portal[data-page="inner"] .cancelled-pill { background: #8a1c16; }
+.user-portal[data-page="inner"] .status-cancel { margin: 22px 24px 0; padding-top: 18px; border-top: 1px solid var(--h-line); }
 
 /* ==========================================================================
    SIGN-IN

@@ -4,7 +4,9 @@ import { PortalText } from "../PortalText";
 import { FormEvent, useEffect, useState } from "react";
 import { useRequireUser } from "@/lib/auth/UserAuth";
 import { bookingApi } from "@/lib/api/client";
-import type { Booking } from "@/lib/api/types";
+import { ApiError, type Booking } from "@/lib/api/types";
+
+const CANCELLABLE = new Set<Booking["status"]>(["Pending Approval", "On Hold", "Approved", "Booked"]);
 
 export default function StatusPage() {
   const { status } = useRequireUser("/user/status");
@@ -12,22 +14,66 @@ export default function StatusPage() {
   const [mine, setMine] = useState<Booking[]>([]);
   const [booking, setBooking] = useState<Booking | null>(null);
   const [message, setMessage] = useState("");
+  const [loadingBookings, setLoadingBookings] = useState(true);
+  const [searching, setSearching] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState("");
 
   useEffect(() => {
     if (status !== "authed") return;
     bookingApi.mine()
       .then((list) => { setMine(list); if (list.length) setBooking(list[0]); })
-      .catch(() => setMessage("Unable to load your bookings right now."));
+      .catch(() => setMessage("Unable to load your bookings right now."))
+      .finally(() => setLoadingBookings(false));
   }, [status]);
+
+  const canCancel = booking && !booking.checkIn && CANCELLABLE.has(booking.status);
 
   async function checkStatus(event: FormEvent) {
     event.preventDefault();
+    if (loadingBookings || searching || cancelling) return;
+    setSearching(true);
     setMessage("");
+    setCancelError("");
     try {
-      setBooking(await bookingApi.get(id.trim()));
+      const found = await bookingApi.get(id.trim());
+      setBooking(found);
+      setMine((current) => current.map((item) => item.bookingId === found.bookingId ? found : item));
     } catch {
       setBooking(null);
       setMessage("No booking with this ID was found for your account.");
+    } finally {
+      setSearching(false);
+    }
+  }
+
+  async function cancelBooking() {
+    if (!booking || !canCancel || searching || cancelling) return;
+    const bookingId = booking.bookingId;
+    if (!window.confirm(`Cancel booking ${bookingId}? This cannot be undone.`)) return;
+    setCancelling(true);
+    setCancelError("");
+
+    function updateBooking(updated: Booking) {
+      setBooking((current) => current?.bookingId === bookingId ? updated : current);
+      setMine((current) => current.map((item) => item.bookingId === bookingId ? updated : item));
+    }
+
+    try {
+      const result = await bookingApi.cancel(bookingId);
+      updateBooking({ ...booking, status: result.status, allocatedRooms: [] });
+      const refreshed = await bookingApi.get(bookingId).catch(() => null);
+      if (refreshed) updateBooking(refreshed);
+    } catch (error) {
+      if (error instanceof ApiError && error.code === "INVALID_STATE") {
+        const refreshed = await bookingApi.get(bookingId).catch(() => null);
+        if (refreshed) updateBooking(refreshed);
+        if (refreshed?.status !== "Cancelled") setCancelError("This booking can no longer be cancelled.");
+      } else {
+        setCancelError("Unable to cancel the booking. Check its current status before trying again.");
+      }
+    } finally {
+      setCancelling(false);
     }
   }
 
@@ -35,15 +81,19 @@ export default function StatusPage() {
 
   const trail = booking?.trail ?? [];
   const when = (action: string) => trail.find((t) => t.action === action)?.at;
-  const approved = booking ? ["Approved", "Booked"].includes(booking.status) : false;
+  const approved = !!when("approve") || (booking ? ["Approved", "Booked"].includes(booking.status) : false);
   const steps = booking ? [
     { label: "Request Submitted", at: booking.submittedAt, done: true },
     { label: "Under Review", at: when("forward"), done: !!when("forward") || approved },
     { label: "Approved", at: when("approve"), done: approved },
-    { label: "Rooms Allotted (Booked)", at: when("allot"), done: booking.status === "Booked" },
+    { label: "Rooms Allotted (Booked)", at: when("allocate"), done: booking.status === "Booked" || (booking.status === "Cancelled" && !!when("allocate")) },
     { label: "Check-in", at: booking.checkIn?.at, done: !!booking.checkIn },
     { label: "Check-out", at: booking.checkOut?.at, done: !!booking.checkOut },
   ] : [];
+  const cancelled = booking?.status === "Cancelled";
+  const timeline = cancelled
+    ? [...steps.filter((step) => step.done), { label: "Cancelled", at: booking.cancelledAt || when("cancel"), done: true }]
+    : steps.length ? steps : TIMELINE_PLACEHOLDER;
 
   return (
     <div className="page-shell status-page">
@@ -54,7 +104,7 @@ export default function StatusPage() {
             <span>Booking / Request ID *</span>
             <input value={id} onChange={(e) => setId(e.target.value)} placeholder="Enter booking ID (e.g. GH2026123456)" required />
           </label>
-          <button className="primary-button" type="submit">⌕ &nbsp; Check Status</button>
+          <button className="primary-button" type="submit" disabled={loadingBookings || searching || cancelling}>⌕ &nbsp; Check Status</button>
           {message && <p className="inline-error">{message}</p>}
         </form>
 
@@ -63,7 +113,8 @@ export default function StatusPage() {
             <strong>Your requests</strong>
             {mine.map((b) => (
               <button key={b.bookingId} type="button" className="secondary-button" style={{ display: "block", width: "100%", marginTop: 8 }}
-                onClick={() => { setBooking(b); setId(b.bookingId); setMessage(""); }}>
+                disabled={searching || cancelling}
+                onClick={() => { setBooking(b); setId(b.bookingId); setMessage(""); setCancelError(""); }}>
                 {b.bookingId} · {b.status}
               </button>
             ))}
@@ -74,7 +125,7 @@ export default function StatusPage() {
       <section className="status-result panel">
         <div className="status-title">
           <h2><PortalText id="status.resultHeading" /></h2>
-          <span className="approved-pill">{booking?.status ?? "—"}</span>
+          <span className={cancelled ? "approved-pill cancelled-pill" : "approved-pill"} role="status">{booking?.status ?? "—"}</span>
         </div>
 
         <div className="status-table">
@@ -95,7 +146,7 @@ export default function StatusPage() {
 
         <h3><PortalText id="status.timelineHeading" /></h3>
         <ol className="timeline">
-          {(steps.length ? steps : TIMELINE_PLACEHOLDER).map((s) => (
+          {timeline.map((s) => (
             <li key={s.label} className={s.done ? "done" : ""}>
               <span className="timeline-dot">{s.done ? "✓" : ""}</span>
               <strong>{s.label}</strong>
@@ -103,6 +154,16 @@ export default function StatusPage() {
             </li>
           ))}
         </ol>
+        {(canCancel || cancelError) && (
+          <div className="status-cancel">
+            {canCancel && (
+              <button type="button" className="btn ghost danger" onClick={cancelBooking} disabled={searching || cancelling}>
+                {cancelling ? "Cancelling…" : "Cancel booking"}
+              </button>
+            )}
+            {cancelError && <p className="inline-error" role="alert">{cancelError}</p>}
+          </div>
+        )}
       </section>
     </div>
   );

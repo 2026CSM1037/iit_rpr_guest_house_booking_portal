@@ -65,6 +65,10 @@ export const bookingApi = {
   },
   mine: () => http<{ bookings: Booking[] }>("/user/bookings").then((r) => r.bookings),
   get: (id: string) => http<{ booking: Booking }>(`/user/bookings/${encodeURIComponent(id)}`).then((r) => r.booking),
+  cancel: (id: string) =>
+    http<{ bookingId: string; status: "Cancelled" }>(`/user/bookings/${encodeURIComponent(id)}/cancel`, {
+      method: "POST", body: JSON.stringify({}),
+    }),
 };
 
 /**
