@@ -98,6 +98,7 @@ button.btn.ghost.danger:hover:not(:disabled){background:#fdebec}
 .tl li:last-child::after{display:none}
 .tl small{display:block;color:var(--mute);font-size:12px}
 .remarks{white-space:pre-wrap;background:var(--tint);border-radius:8px;padding:10px;font-size:12px;margin-top:8px}
+.req-availability{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0;padding:10px 20px;border-top:1px solid var(--line)}
 .req-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 20px;background:var(--soft);border-top:1px solid var(--line)}
 .req-actions textarea{flex:1 1 280px;min-height:42px;border:1px solid #cfcfd5;border-radius:8px;padding:9px 11px;font:inherit;resize:vertical;background:#fff}
 .req-actions textarea:focus,.search input:focus{outline:2px solid var(--dark);outline-offset:0}

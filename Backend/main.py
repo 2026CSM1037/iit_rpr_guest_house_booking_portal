@@ -694,6 +694,7 @@ def authority_bookings(scope: str = "mine", authority: dict = Depends(current_au
     if scope in ("all", "allocate") and me != FIRST_ADMIN:
         raise ApiError("NOT_AUTHORIZED", 403)
     out = []
+    pending_previews = []
     for r in reversed(read_rows()):
         mine = r["Current Approver"].lower() == me and r["Status"] in OPEN_STATES
         if scope == "mine" and not mine:
@@ -706,8 +707,34 @@ def authority_bookings(scope: str = "mine", authority: dict = Depends(current_au
         item["canAct"] = mine
         item["canAllocate"] = r["Status"] == APPROVED and me == FIRST_ADMIN
         item["canUnallocate"] = r["Status"] == BOOKED and not r["Onsite Check-in"] and me == FIRST_ADMIN
+        if me == FIRST_ADMIN and mine and r["Status"] == PENDING:
+            item["roomAvailabilityPreview"] = None
+            pending_previews.append((r, item))
         out.append(item)
+    if pending_previews:
+        add_room_availability_previews(pending_previews)
     return {"bookings": out}
+
+
+def add_room_availability_previews(previews):
+    try:
+        inventory = allocation.read_inventory()
+    except Exception as exc:
+        logging.getLogger(__name__).warning("Could not read room availability: %s", type(exc).__name__)
+        return
+    for row, item in previews:
+        try:
+            start, end = _window(row)
+        except ApiError:
+            continue
+        if end <= start:
+            continue
+        available = allocation.availability_for_stay(start, end, _int(row["Rooms"], 1), inventory,
+                                                     ignore=row["Booking ID"])
+        item["roomAvailabilityPreview"] = {
+            "free": available["free"],
+            "officialOnly": sum(room["available"] and room["officialOnly"] for room in available["rooms"]),
+        }
 
 
 @app.post("/authority/bookings/{booking_id}/decision")

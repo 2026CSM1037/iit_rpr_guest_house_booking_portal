@@ -129,8 +129,20 @@ export default function DashboardPage() {
       {items?.map((b) => {
         const phase = phaseOf(b), busy = busyId === b.bookingId;
         const showActions = b.canAct || b.canAllocate || b.canUnallocate;
+        const availability = b.roomAvailabilityPreview;
         return (
           <BookingCard key={b.bookingId} b={b}>
+            {availability !== undefined && (
+              <p className="req-availability small mute">
+                {availability
+                  ? <>
+                      <strong className="chip-soft ink">{availability.free} available</strong>
+                      <span>{b.rooms} requested</span>
+                      {availability.officialOnly > 0 && <span>{availability.officialOnly} of the available rooms are for official visits only</span>}
+                    </>
+                  : "Room availability could not be checked."}
+              </p>
+            )}
             {showActions && (
               <div className="req-actions">
                 {b.canAllocate ? (

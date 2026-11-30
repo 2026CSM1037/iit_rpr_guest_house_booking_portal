@@ -43,6 +43,7 @@ export type Booking = {
   canAct?: boolean;        // authority list only: it is this person's turn
   canAllocate?: boolean;   // first admin, status Approved
   canUnallocate?: boolean; // first admin, status Booked and not checked in
+  roomAvailabilityPreview?: { free: number; officialOnly: number } | null;
 };
 
 export type Decision = "approve" | "reject" | "hold" | "resume" | "forward";

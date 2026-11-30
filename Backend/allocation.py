@@ -72,12 +72,19 @@ def _blockers(allocs: List[Dict[str, str]], start: datetime, end: datetime, now:
 
 
 def availability(start: datetime, end: datetime, needed: int, ignore: str = "") -> dict:
-    now = local_now()
-    allocs = read_tab(ALLOC_TAB, ALLOC_COLS)
+    return availability_for_stay(start, end, needed, read_inventory(), ignore=ignore)
+
+
+def read_inventory():
+    return read_tab(ALLOC_TAB, ALLOC_COLS), read_tab(ROOMS_TAB, ROOM_COLS), local_now()
+
+
+def availability_for_stay(start: datetime, end: datetime, needed: int, inventory, ignore: str = "") -> dict:
+    allocs, room_rows, now = inventory
     rooms, free = [], 0
     earliest: Optional[datetime] = None
     blockers = _blockers(allocs, start, end, now, ignore)
-    for r in read_tab(ROOMS_TAB, ROOM_COLS):
+    for r in room_rows:
         if not r["Room No"].strip() or r["Active"].strip().lower() == "no":
             continue
         mine = [(a, e) for a, e in blockers if a["Room No"] == r["Room No"]]
