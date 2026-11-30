@@ -656,6 +656,8 @@ def admins_add(body: AdminIn, background: BackgroundTasks, authority: dict = Dep
     """First admin adds an authority: they can sign in at once and get an e-mail."""
     _require_first(authority)
     email = body.email.strip().lower()
+    if email == FIRST_ADMIN:
+        raise ApiError("ALREADY_EXISTS", 409)
     authorities.add(email, body.name, authority["email"])
     background.add_task(
         send_mail, [email], "You are now an approving authority - IIT Ropar Guest House Portal",

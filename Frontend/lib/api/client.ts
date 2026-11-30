@@ -86,6 +86,10 @@ const realAuthorityApi = {
   /** Type-ahead for "Forward to". The backend returns nothing for an empty query. */
   searchAdmins: (q: string) =>
     http<{ admins: AuthorityInfo[] }>(`/authority/admins/search?q=${encodeURIComponent(q)}`).then((r) => r.admins),
+  addAdmin: (email: string, name: string) =>
+    http<{ email: string }>("/authority/admins", { method: "POST", body: JSON.stringify({ email, name }) }),
+  removeAdmin: (email: string) =>
+    http<{ email: string; reassigned: number }>("/authority/admins/remove", { method: "POST", body: JSON.stringify({ email }) }),
   decide: (id: string, decision: Decision, remarks: string, forwardTo = "") =>
     http<{ bookingId: string; status: string }>(`/authority/bookings/${encodeURIComponent(id)}/decision`, {
       method: "POST", body: JSON.stringify({ decision, remarks, forwardTo }),

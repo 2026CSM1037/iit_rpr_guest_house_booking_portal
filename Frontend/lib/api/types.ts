@@ -65,6 +65,7 @@ export type ApiErrorCode =
   | "ALREADY_DECIDED"
   | "INVALID_STATE"
   | "ALREADY_DONE"
+  | "ALREADY_EXISTS"
   | "REMARKS_REQUIRED"
   | "ROOM_BUSY"
   | "ROOM_OFFICIAL_ONLY"

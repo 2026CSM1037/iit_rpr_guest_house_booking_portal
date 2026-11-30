@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -108,6 +109,7 @@ export default function DashboardPage() {
           ))}
         </div>
         <div className="toolbar-r">
+          {isFirst && <Link className="manage-authorities-link" href="/authority/manage">Manage authorities</Link>}
           {updated && <span className="mute small">Updated {updated}</span>}
           <button className="btn ghost" onClick={load} disabled={loading} aria-busy={loading}>
             {loading ? <><i className="spin" /> Refreshing…</> : "↻ Refresh"}

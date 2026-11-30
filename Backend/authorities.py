@@ -49,7 +49,8 @@ def search(q: str, exclude: str, fallback: List[str], limit: int = 10) -> List[d
     except Exception:
         pass
     hits = [e for e in active_admins(fallback) if e != exclude and (q in e or q in names.get(e, "").lower())]
-    return [{"email": e, "name": names.get(e, "")} for e in dict.fromkeys(hits)][:limit]
+    emails = sorted(dict.fromkeys(hits), key=lambda email: email != q)
+    return [{"email": e, "name": names.get(e, "")} for e in emails[:limit]]
 
 
 def add(email: str, name: str, by: str) -> None:

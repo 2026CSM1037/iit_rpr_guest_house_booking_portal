@@ -53,6 +53,11 @@ button.btn.ghost.danger:hover:not(:disabled){background:#fdebec}
 .role-badge{background:var(--dark);color:#fff;border-radius:20px;padding:4px 14px;font-size:12px;font-weight:700;white-space:nowrap}
 .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .toolbar-r{display:flex;align-items:center;gap:12px}
+.manage-authorities-link{display:inline-block;padding:9px 14px;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none;font-weight:700}
+.manage-authorities-link:hover{background:var(--tint)}
+.manage-authority-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.manage-authority-row span{flex:1;overflow-wrap:anywhere}
+.manage-authority-row input{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit}
 .seg{display:inline-flex;background:#e9e9ec;border-radius:10px;padding:3px;gap:2px}
 .seg button{border:0;background:transparent;padding:7px 16px;border-radius:8px;font:inherit;font-weight:700;color:var(--mute);cursor:pointer}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
